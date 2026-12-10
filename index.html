@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quotes & Jokes</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%2334d399'/%3E%3Cpath d='M16 40V30c0-7 4-11 10-12v5c-3 1-5 3-5 6h5v11zM34 40V30c0-7 4-11 10-12v5c-3 1-5 3-5 6h5v11z' fill='white'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #e5e7eb;
+    --tab-active: #e5e7eb;
+    --tab-inactive: #aaaaaa;
+    --text: #111827;
+    --quote: #1e293b;
+    --green: #34d399;
+    --green-dark: #10b981;
+    --name-bg: #000;
+    --name-text: #fff;
+    --modal-bg: #ffffff;
+  }
+  body.dark {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --tab-active: #1e293b;
+    --tab-inactive: #475569;
+    --text: #f1f5f9;
+    --quote: #f1f5f9;
+    --name-bg: #f1f5f9;
+    --name-text: #000;
+    --modal-bg: #1e293b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    display: flex;
+    justify-content: center;
+    transition: background .3s, color .3s;
+  }
+  button { font-family: inherit; cursor: pointer; border: none; }
+
+  /* ---------- dark mode toggle ---------- */
+  .theme-toggle {
+    position: absolute; top: 25px; right: 36px;
+    width: 34px; height: 17px; border-radius: 20px;
+    background: #e5e7eb; border: 1.5px solid #9ca3af;
+    padding: 0; transition: background .3s;
+  }
+  .theme-toggle::after {
+    content: ""; position: absolute; top: 1px; left: 2px;
+    width: 12px; height: 12px; border-radius: 50%;
+    background: #fff; border: 1.5px solid #9ca3af;
+    transition: transform .25s;
+  }
+  body.dark .theme-toggle { background: var(--green); border-color: var(--green-dark); }
+  body.dark .theme-toggle::after { transform: translateX(17px); border-color: var(--green-dark); }
+
+  /* ---------- layout ---------- */
+  .wrap {
+    width: 634px; max-width: 100%;
+    padding: 90px 12px 30px;
+    display: flex; flex-direction: column; align-items: center;
+  }
+
+  /* Name */
+  .name-btn, .name-input {
+    width: 303px; max-width: 100%; height: 52px;
+    border-radius: 26px;
+    background: var(--name-bg); color: var(--name-text);
+    font-size: 15px; font-weight: 700;
+    text-align: center;
+  }
+  .name-input {
+    display: none; border: 2px solid var(--green); outline: none;
+    font-family: 'IBM Plex Sans', sans-serif;
+  }
+  .name-input::placeholder { color: #9ca3af; font-weight: 500; }
+
+  /* Tabs */
+  .tabs {
+    width: 100%; margin-top: 18px;
+    padding: 0 16px;
+    display: flex; justify-content: space-between; align-items: center;
+    position: relative;
+  }
+  .tab {
+    width: 205px; height: 50px; border-radius: 16px;
+    font-size: 15px; font-weight: 700; color: #000;
+    background: var(--tab-inactive);
+    transition: background .2s;
+  }
+  body.dark .tab { color: #fff; }
+  .tab.active { background: var(--tab-active); }
+
+  /* Card */
+  .card {
+    width: 100%; margin-top: 16px;
+    min-height: 271px;
+    background: var(--card); border-radius: 6px;
+    padding: 36px 40px 34px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center;
+    transition: background .3s;
+  }
+  .quote-text {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 26px; line-height: 1.3; font-weight: 500;
+    color: var(--quote);
+  }
+  .quote-author {
+    margin-top: 22px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-style: italic; font-size: 14px; color: var(--quote);
+    min-height: 18px;
+  }
+  .save-btn {
+    margin-top: 22px;
+    width: 82px; height: 75px; border-radius: 50%;
+    background: var(--green); color: #fff;
+    font-size: 14px; font-weight: 700;
+    transition: transform .15s, background .2s;
+  }
+  .save-btn:hover { background: var(--green-dark); transform: scale(1.05); }
+  .save-btn.done { background: var(--green-dark); }
+
+  /* Shuffle + Saved */
+  .bottom {
+    width: 100%; padding: 0 16px; margin-top: 12px;
+    display: flex; justify-content: space-between; align-items: flex-start;
+  }
+  .saved-btn {
+    width: 180px; height: 166px; border-radius: 50%;
+    background: var(--green); color: #fff;
+    font-size: 22px; font-weight: 700; line-height: 1.2;
+    transition: transform .15s, background .2s;
+  }
+  .saved-btn:hover { background: var(--green-dark); transform: scale(1.03); }
+  .shuffle-btn {
+    margin-top: 0; width: 49px; height: 49px; border-radius: 50%;
+    background: var(--green); color: #000;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform .3s, background .2s;
+  }
+  .shuffle-btn:hover { background: var(--green-dark); transform: rotate(180deg); }
+  .shuffle-btn svg { width: 24px; height: 24px; }
+
+  .github { margin-top: 8px; color: var(--text); display: inline-flex; }
+  .github svg { width: 18px; height: 18px; }
+  .github:hover { color: var(--green-dark); }
+
+  /* Modal */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.45);
+    display: none; align-items: center; justify-content: center; z-index: 10;
+    padding: 16px;
+  }
+  .overlay.open { display: flex; }
+  .modal {
+    background: var(--modal-bg); color: var(--text);
+    width: 560px; max-width: 100%; max-height: 80vh;
+    border-radius: 14px; padding: 24px;
+    display: flex; flex-direction: column;
+  }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .modal-head h2 { font-size: 22px; }
+  .close-btn { background: var(--green); color: #fff; width: 34px; height: 34px; border-radius: 50%; font-size: 18px; font-weight: 700; }
+  .saved-list { overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+  .saved-item {
+    background: var(--card); border-radius: 8px; padding: 14px 16px;
+    display: flex; gap: 12px; justify-content: space-between; align-items: flex-start;
+  }
+  .saved-item .t { font-family: 'IBM Plex Mono', monospace; font-size: 15px; line-height: 1.4; }
+  .saved-item .a { font-family: 'IBM Plex Mono', monospace; font-style: italic; font-size: 12px; margin-top: 6px; opacity: .8; }
+  .del-btn { background: transparent; color: #ef4444; font-size: 20px; line-height: 1; }
+  .empty { text-align: center; opacity: .6; padding: 24px 0; }
+
+  @media (max-width: 640px) {
+    .tab { width: 130px; }
+    .saved-btn { width: 130px; height: 120px; font-size: 17px; }
+    .quote-text { font-size: 20px; }
+    .card { padding: 28px 20px; }
+    .theme-toggle { right: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<button class="theme-toggle" id="themeToggle" aria-label="Dark mode"></button>
+
+<div class="wrap">
+  <!-- Name -->
+  <button class="name-btn" id="nameBtn">Name</button>
+  <input class="name-input" id="nameInput" type="text" maxlength="24" placeholder="Enter your name…" autocomplete="off">
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" id="tabQuotes">Quotes</button>
+    <button class="tab" id="tabJokes">Jokes</button>
+  </div>
+
+  <!-- Card -->
+  <div class="card">
+    <p class="quote-text" id="text"></p>
+    <p class="quote-author" id="author"></p>
+    <button class="save-btn" id="saveBtn">Save</button>
+  </div>
+
+  <!-- Bottom buttons -->
+  <div class="bottom">
+    <button class="saved-btn" id="openQuotes">Saved<br>Quotes</button>
+    <button class="shuffle-btn" id="shuffleBtn" aria-label="Another phrase">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/>
+      </svg>
+    </button>
+    <button class="saved-btn" id="openJokes">Saved<br>Jokes</button>
+  </div>
+
+  <a class="github" href="https://github.com/Kurmanbek2/quotes-and-jokes-generator" target="_blank" rel="noopener" aria-label="GitHub">
+    <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+  </a>
+</div>
+
+<!-- Saved modal -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="modalTitle">Saved</h2>
+      <button class="close-btn" id="closeModal" aria-label="Close">×</button>
+    </div>
+    <div class="saved-list" id="savedList"></div>
+  </div>
+</div>
+
+<script>
+/* ---------- FALLBACK DATA ---------- */
+const FALLBACK_QUOTES = [
+  { t: "When you reach the end of your rope, tie a knot in it and hang on.", a: "Franklin D. Roosevelt" },
+  { t: "The only way to do great work is to love what you do.", a: "Steve Jobs" },
+  { t: "It always seems impossible until it's done.", a: "Nelson Mandela" },
+  { t: "Whether you think you can, or you think you can't – you're right.", a: "Henry Ford" }
+];
+
+const FALLBACK_JOKES = [
+  { t: "Why don't scientists trust atoms? Because they make up everything!", a: "" },
+  { t: "Why did the developer go broke? Because he used up all his cache.", a: "" },
+  { t: "Why do programmers prefer dark mode? Because light attracts bugs.", a: "" }
+];
+
+const PERSONAL_QUOTES = [
+  "{name}, you are capable of more than you know.",
+  "{name}, every great journey begins with a single step.",
+  "{name}, believe in yourself — you've got this!",
+  "{name}, difficult roads often lead to beautiful destinations.",
+  "{name}, today is a perfect day to start something new.",
+  "{name}, your only limit is you.",
+  "{name}, dream big, work hard, stay humble.",
+  "{name}, small progress is still progress."
+];
+
+const PERSONAL_JOKES = [
+  "{name} walks into a bar... and the bartender says: 'The usual?' Because {name} is a legend.",
+  "Why is {name} so good at programming? Because {name} never gives up without a try/catch!",
+  "{name} told a joke about time travel. You'll get it yesterday.",
+  "They say laughter is the best medicine. {name}, you're basically a pharmacy.",
+  "{name} tried to catch some fog yesterday. Mist.",
+  "Breaking news: {name} is so cool that even the sun wears sunglasses around them.",
+  "{name} asked the Wi-Fi for a password. The Wi-Fi said: 'Be yourself, {name}.'",
+  "Why did {name} bring a ladder to work? To reach the next level!"
+];
+
+/* ---------- STATE ---------- */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+
+let mode = 'quotes';
+let userName = store.get('userName', '');
+let current = null;
+let lastIndex = -1;
+let isLoading = false;
+
+const $ = id => document.getElementById(id);
+const textEl = $('text'), authorEl = $('author');
+
+/* ---------- API FETCH ---------- */
+function pickPersonal() {
+  const tpl = mode === 'quotes' ? PERSONAL_QUOTES : PERSONAL_JOKES;
+  let i;
+  do { i = Math.floor(Math.random() * tpl.length); } while (tpl.length > 1 && i === lastIndex);
+  lastIndex = i;
+  return {
+    t: tpl[i].replaceAll('{name}', userName),
+    a: mode === 'quotes' ? 'For ' + userName : ''
+  };
+}
+
+function pickFallback() {
+  const list = mode === 'quotes' ? FALLBACK_QUOTES : FALLBACK_JOKES;
+  let i;
+  do { i = Math.floor(Math.random() * list.length); } while (list.length > 1 && i === lastIndex);
+  lastIndex = i;
+  return list[i];
+}
+
+async function fetchFromApi() {
+  if (mode === 'quotes') {
+    const res = await fetch('https://dummyjson.com/quotes/random');
+    if (!res.ok) throw new Error('Quote API error');
+    const data = await res.json();
+    return { t: data.quote, a: data.author || '' };
+  } else {
+    const res = await fetch('https://v2.jokeapi.dev/joke/Any?blacklistFlags=nsfw,racist,sexist,explicit');
+    if (!res.ok) throw new Error('Joke API error');
+    const data = await res.json();
+    if (data.error) throw new Error('Joke API returned error');
+    const jokeText = data.type === 'twopart' ? `${data.setup}\n\n${data.delivery}` : data.joke;
+    return { t: jokeText, a: data.category ? `Category: ${data.category}` : '' };
+  }
+}
+
+function show(item) {
+  current = item;
+  textEl.textContent = item.t;
+  authorEl.textContent = item.a || '';
+  $('saveBtn').textContent = 'Save';
+  $('saveBtn').classList.remove('done');
+}
+
+async function next() {
+  if (isLoading) return;
+  if (userName) {
+    show(pickPersonal());
+    return;
+  }
+  isLoading = true;
+  textEl.textContent = 'Loading...';
+  authorEl.textContent = '';
+  try {
+    const item = await fetchFromApi();
+    show(item);
+  } catch {
+    show(pickFallback());
+  } finally {
+    isLoading = false;
+  }
+}
+
+/* ---------- TABS ---------- */
+function setMode(m) {
+  mode = m;
+  lastIndex = -1;
+  $('tabQuotes').classList.toggle('active', m === 'quotes');
+  $('tabJokes').classList.toggle('active', m === 'jokes');
+  next();
+}
+$('tabQuotes').onclick = () => setMode('quotes');
+$('tabJokes').onclick = () => setMode('jokes');
+$('shuffleBtn').onclick = next;
+
+/* ---------- NAME ---------- */
+const nameBtn = $('nameBtn'), nameInput = $('nameInput');
+function renderName() { nameBtn.textContent = userName || 'Name'; }
+nameBtn.onclick = () => {
+  nameBtn.style.display = 'none';
+  nameInput.style.display = 'block';
+  nameInput.value = userName;
+  nameInput.focus();
+  nameInput.select();
+};
+function commitName() {
+  userName = nameInput.value.trim();
+  store.set('userName', userName);
+  nameInput.style.display = 'none';
+  nameBtn.style.display = 'block';
+  renderName();
+  lastIndex = -1;
+  next();
+}
+nameInput.addEventListener('keydown', e => { if (e.key === 'Enter') nameInput.blur(); });
+nameInput.addEventListener('blur', commitName);
+
+/* ---------- SAVE ---------- */
+const keyFor = m => m === 'quotes' ? 'savedQuotes' : 'savedJokes';
+$('saveBtn').onclick = () => {
+  if (!current || isLoading) return;
+  const key = keyFor(mode);
+  const list = store.get(key, []);
+  if (!list.some(x => x.t === current.t)) {
+    list.push(current);
+    store.set(key, list);
+  }
+  $('saveBtn').textContent = 'Saved!';
+  $('saveBtn').classList.add('done');
+};
+
+/* ---------- SAVED MODAL ---------- */
+let openMode = 'quotes';
+function renderSaved() {
+  const list = store.get(keyFor(openMode), []);
+  $('modalTitle').textContent = openMode === 'quotes' ? 'Saved Quotes' : 'Saved Jokes';
+  const box = $('savedList');
+  box.innerHTML = '';
+  if (!list.length) {
+    box.innerHTML = '<p class="empty">Nothing saved yet</p>';
+    return;
+  }
+  list.forEach((item, i) => {
+    const row = document.createElement('div');
+    row.className = 'saved-item';
+    const left = document.createElement('div');
+    const t = document.createElement('div'); t.className = 't'; t.textContent = item.t;
+    left.appendChild(t);
+    if (item.a) { const a = document.createElement('div'); a.className = 'a'; a.textContent = item.a; left.appendChild(a); }
+    const del = document.createElement('button');
+    del.className = 'del-btn'; del.textContent = '🗑'; del.title = 'Delete';
+    del.onclick = () => {
+      list.splice(i, 1);
+      store.set(keyFor(openMode), list);
+      renderSaved();
+    };
+    row.append(left, del);
+    box.appendChild(row);
+  });
+}
+function openSaved(m) { openMode = m; renderSaved(); $('overlay').classList.add('open'); }
+$('openQuotes').onclick = () => openSaved('quotes');
+$('openJokes').onclick = () => openSaved('jokes');
+$('closeModal').onclick = () => $('overlay').classList.remove('open');
+$('overlay').onclick = e => { if (e.target === $('overlay')) $('overlay').classList.remove('open'); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('overlay').classList.remove('open'); });
+
+/* ---------- THEME ---------- */
+function applyTheme(dark) { document.body.classList.toggle('dark', dark); }
+applyTheme(store.get('dark', false));
+$('themeToggle').onclick = () => {
+  const dark = !document.body.classList.contains('dark');
+  applyTheme(dark);
+  store.set('dark', dark);
+};
+
+/* ---------- INIT ---------- */
+renderName();
+next();
+</script>
+</body>
+</html>
